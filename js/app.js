@@ -689,7 +689,7 @@ document.addEventListener('click', async e => {
     case 'checkcode': codeCheck(); break;
     case 'hint': V.ans[curTask().id].hint = true; renderMain(); break;
     case 'showsol': { const t = curTask(); if (!(S.done[t.id] && S.done[t.id].ok)) reveal(t); V.ans[t.id].sol = true; renderMain(); break; }
-    case 'selfok': { const t = curTask(); const A = V.ans[t.id]; A.xp = award(t, { self: true }); A.right = true; A.praise = praiseFor(t); renderMain(); break; }
+    case 'selfok': { const t = curTask(); const A = V.ans[t.id]; const prev = Object.assign({}, S.done[t.id]); A.xp = award(t, { self: true }); A.right = true; A.praise = praiseFor(t, prev); renderMain(); break; }
     case 'resetcode': { const t = curTask(); delete S.drafts[t.id]; save(); if (t.wpf) V.ans[t.id].ftab = null; renderMain(); break; }
     case 'nexttask': { const ts = stageTasks(C[V.ci].lessons[V.li]); if (V.ti < ts.length - 1) { V.ti++; renderMain(); scrollToTask(); } else finishLesson(); break; }
     case 'sbrun': sbRun(); break;
@@ -762,8 +762,8 @@ function afterRender() {
 
 /* ===== answer handlers ===== */
 /* praise depends on how the task went: 'Flawless!' only for the first try, otherwise praise for not giving up */
-function praiseFor(t) { const d = S.done[t.id] || {}; return pick(tr(d.first ? 'correct' : d.revealed ? 'correctShown' : 'correctRetry')); }
-function good(t, A) { A.xp = award(t); A.right = true; A.praise = praiseFor(t); kapiSay(`<b>${A.praise}</b>${A.xp ? ` +${A.xp} XP` : ''}`, 'happy'); if (A.xp) confetti(25); }
+function praiseFor(t, prev = {}) { const d = S.done[t.id] || {}; return pick(tr(d.first ? 'correct' : (prev.revealed || d.rv) ? 'correctShown' : 'correctRetry')); }
+function good(t, A) { const prev = Object.assign({}, S.done[t.id]); A.xp = award(t); A.right = true; A.praise = praiseFor(t, prev); kapiSay(`<b>${A.praise}</b>${A.xp ? ` +${A.xp} XP` : ''}`, 'happy'); if (A.xp) confetti(25); }
 function bad(t, A, msg) { fail(t); A.badMsg = msg || pick(tr('wrong')); kapiSay(A.badMsg + (sec(t).why && (S.done[t.id].tries >= 2) ? '<br><small>' + sec(t).why + '</small>' : ''), 'sad'); }
 function quizAnswer(oi) {
   const t = curTask(), A = V.ans[t.id];
