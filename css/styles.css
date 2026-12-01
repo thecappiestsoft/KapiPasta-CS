@@ -562,3 +562,5 @@ textarea.w-input{resize:none}
 .ide-vs .tb-btn.on,.ide-vs .vt-run{box-shadow:none}
 .skills td.wrap{white-space:normal;min-width:260px}
 .cin{color:#e5c07b}.term .cin{color:var(--warn)}
+
+.chip.ttimer{font-variant-numeric:tabular-nums}.chip.ttimer.paused{opacity:.55}
