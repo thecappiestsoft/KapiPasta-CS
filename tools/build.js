@@ -20,6 +20,14 @@ function load(dir, sandbox) {
   return sandbox;
 }
 const run = (code, inp = '', files = {}) => CS.run(code, { stdin: inp, files: Object.assign({}, files), maxSteps: 3000000 });
+// bug tasks: the student has to find the line, so the shown error must not give it away
+const noLine = s => String(s)
+  .replace(/\n\s*at [^\n]*/g, '')                       // stack trace lines (… :line 12)
+  .replace(/(\.(?:cs|xaml))\(\d+,\d+\)/g, '$1')          // Program.cs(12,5) -> Program.cs
+  .replace(/,?\s*[Ll]ine \d+(?:, position \d+)?\.?/g, '') // XmlException: Line 3, position 7.
+  .replace(/\s*(?:w|in) lini[ia] \d+/g, '')
+  .replace(/\s*\(?(?:linia|line) \d+\)?/gi, '')
+  .replace(/\s*[Pp]osition \d+\.?/g, '');
 function fmtErr(r, file = 'Program.cs') {
   if (r.kind === 'internal' || /KapiSharp internal error|\/home\/|\.js:\d+/.test(String(r.err || ''))) P('interpreter', 'internal error leaked into course data: ' + String(r.err).slice(0, 160));
   if (r.kind === 'compile') return `${file}(${r.line},${r.col}): error ${r.etype}: ${r.msg}`;
@@ -100,14 +108,14 @@ function verify(CH) {
             const files = { 'MainWindow.xaml': t.code, 'MainWindow.xaml.cs': t.cs || DEFAULT_CS };
             const { err } = wpfStart(files); if (!err) { P(w, 'xaml bug does not error'); break; }
             const e = wpfErr(err); if (e.line !== t.line + 1 && !t.cause) P(w, `xaml error on line ${e.line}, expected ${t.line + 1}: ${e.text}`);
-            t.err = e.text; t.ekind = 'xaml';
+            t.err = noLine(e.text); t.ekind = 'xaml';
             if (t.fixcheck === false) break;
             const fixed = lines.slice(); fixed[t.line] = lines[t.line].replace(/^(\s*).*$/, '$1') + t.fix.trim(); const r2 = wpfStart({ 'MainWindow.xaml': fixed.join('\n'), 'MainWindow.xaml.cs': t.cs || DEFAULT_CS }); if (r2.err) P(w, 'fix does not work: ' + wpfErr(r2.err).text);
             break;
           }
           const r = run(t.code, t.inp || '');
           if (t.noerr) { if (r.err) P(w, 'logic bug program errors: ' + fmtErr(r)); t.got = norm(r.out); delete t.err; }
-          else { if (!r.err) { P(w, 'bug program does not error'); break; } if (r.line !== t.line + 1 && !t.cause) P(w, `error on line ${r.line}, expected ${t.line + 1}: ${fmtErr(r)}`); t.err = fmtErr(r); t.ekind = r.kind; }
+          else { if (!r.err) { P(w, 'bug program does not error'); break; } if (r.line !== t.line + 1 && !t.cause) P(w, `error on line ${r.line}, expected ${t.line + 1}: ${fmtErr(r)}`); t.err = noLine(fmtErr(r)); t.ekind = r.kind; }
           if (t.fixcheck === false) break;
           const fixed = lines.slice(); fixed[t.line] = lines[t.line].replace(/^(\s*).*$/, '$1') + t.fix.trim();
           const r2 = run(fixed.join('\n'), t.inp || ''); if (r2.err) P(w, 'fix does not work: ' + fmtErr(r2));
