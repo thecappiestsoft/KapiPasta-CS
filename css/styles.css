@@ -564,3 +564,5 @@ textarea.w-input{resize:none}
 .cin{color:#e5c07b}.term .cin{color:var(--warn)}
 
 .chip.ttimer{font-variant-numeric:tabular-nums}.chip.ttimer.paused{opacity:.55}
+
+.tb-logo .lg svg{display:block}.tb-logo .lg{background:#20232a!important}

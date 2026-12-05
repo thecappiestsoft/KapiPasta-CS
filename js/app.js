@@ -438,7 +438,7 @@ function frame(inner) {
   const navBtns = ob ? `<button class="tb-btn ${V.view === 'sandbox' ? 'on' : ''}" data-act="go" data-a="sandbox" title="${tr('sandbox')}">🏖️</button><button class="tb-btn ${V.view === 'profile' ? 'on' : ''}" data-act="go" data-a="profile" title="${tr('profile')}">🏅</button><button class="tb-btn" data-act="progress" title="${tr('progress')}">💾</button><button class="tb-btn ${V.view === 'teacher' ? 'on' : ''}" data-act="go" data-a="teacher" title="${tr('teacher')}">🧑‍🏫</button>` : '';
   const titlebar = `<header class="titlebar">
  <button class="tb-btn menu-btn" data-act="drawer" aria-label="menu">☰</button>
- <button class="tb-logo" data-act="go" data-a="welcome"><span class="lg"><i class="cpy big"></i></span><span class="tb-name">KapiPasta - C#</span></button>
+ <button class="tb-logo" data-act="go" data-a="welcome"><span class="lg">${logoSvg()}</span><span class="tb-name">KapiPasta - C#</span></button>
  <nav class="menubar desk-only">${menu}</nav>
  ${S.ide === 'vs' ? `<span class="vs-search desk-only">🔍 ${S.lang === 'pl' ? 'Wyszukaj' : 'Search'} (Ctrl+Q)</span><span class="tb-proj desk-only">${esc(proj)}</span>` : `<span class="vsc-cmd desk-only">🔍 ${esc(proj)}</span>`}
  <span class="tb-sp"></span>
@@ -1040,3 +1040,8 @@ function checkUnlockHash() {
 }
 window.addEventListener('DOMContentLoaded', () => { render(); checkUnlockHash(); });
 window.addEventListener('hashchange', checkUnlockHash);
+
+// App icon (title bar), same artwork as icon.svg / the favicon
+function logoSvg() {
+  return `<svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true"><defs><linearGradient id="kpcs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b4f96"/><stop offset="1" stop-color="#68217a"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="20" fill="#1f2937"/><path d="M31 9 L50 20 V42 L31 53 L12 42 V20 Z" fill="url(#kpcs)"/><text x="31" y="38.5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#fff" text-anchor="middle">C#</text><g stroke="#cbd5e1" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M64 14 C59 14 61 22 56 23 C61 24 59 32 64 32"/><path d="M76 14 C81 14 79 22 84 23 C79 24 81 32 76 32"/></g><g transform="translate(42 58)"><ellipse cx="18" cy="19" rx="16" ry="10" fill="#b98258"/><rect x="6" y="24" width="4.5" height="8" rx="2" fill="#7a4f31"/><rect x="11.5" y="24.5" width="4.5" height="7.5" rx="2" fill="#8a5c3b"/><rect x="21" y="24" width="4.5" height="8" rx="2" fill="#7a4f31"/><rect x="26" y="24.5" width="4.5" height="7.5" rx="2" fill="#8a5c3b"/><ellipse cx="14" cy="15" rx="10" ry="4" fill="#c8946a" opacity=".55"/><ellipse cx="27" cy="13" rx="9" ry="8" fill="#b98258"/><rect x="28" y="8" width="13" height="13" rx="6" fill="#a3714b"/><ellipse cx="23" cy="6" rx="3.2" ry="2.8" fill="#7a4f31"/><ellipse cx="23" cy="6.4" rx="1.7" ry="1.5" fill="#5d3a22"/><circle cx="29" cy="11.5" r="1.9" fill="#2b1a10"/><circle cx="29.6" cy="10.9" r=".6" fill="#fff"/><ellipse cx="38.6" cy="12.6" rx=".9" ry="1.5" fill="#3b2414"/><circle cx="31.5" cy="16.5" r="2" fill="#ff8fa3" opacity=".5"/><path d="M35 17.5 q2 1.8 4 0" stroke="#5a3a24" stroke-width=".8" fill="none"/></g></svg>`;
+}
